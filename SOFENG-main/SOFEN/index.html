@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab Management System - Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="min-h-screen flex items-center justify-center" style="background: linear-gradient(135deg, #003087 0%, #0066CC 50%, #FFCC00 100%);">
+    
+    <!-- Login Container -->
+    <div class="w-full max-w-md mx-4">
+        <!-- Logo Section -->
+        <div class="text-center mb-8">
+            <div class="w-20 h-20 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-[#FFED00] to-[#FFCC00] flex items-center justify-center shadow-lg">
+                <i data-lucide="microscope" class="text-[#003087]" style="width: 40px; height: 40px;"></i>
+            </div>
+            <h1 class="text-[#FFED00] text-3xl font-bold mb-2">Lab Management</h1>
+            <p class="text-[#FFCC00] font-semibold">Sign in to continue</p>
+        </div>
+
+        <!-- Login Card -->
+        <div class="bg-white rounded-2xl shadow-2xl p-8">
+            <!-- Role Selection Tabs -->
+            <div class="flex mb-6 bg-gray-100 rounded-xl p-1">
+                <button id="tab-student" class="flex-1 py-2.5 rounded-lg text-sm font-bold transition-all bg-white shadow-sm text-[#003087]" onclick="switchTab('student')">
+                    Student
+                </button>
+                <button id="tab-admin" class="flex-1 py-2.5 rounded-lg text-sm font-bold transition-all text-gray-500" onclick="switchTab('admin')">
+                    Admin
+                </button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="loginForm" class="space-y-5">
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">Username</label>
+                    <div class="relative">
+                        <i data-lucide="user" class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" style="width: 20px; height: 20px;"></i>
+                        <input type="text" id="username" required
+                            class="w-full pl-12 pr-4 py-3 rounded-xl border-2 border-gray-200 focus:border-[#003087] focus:outline-none transition-colors"
+                            placeholder="Enter your username">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">Password</label>
+                    <div class="relative">
+                        <i data-lucide="lock" class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" style="width: 20px; height: 20px;"></i>
+                        <input type="password" id="password" required
+                            class="w-full pl-12 pr-4 py-3 rounded-xl border-2 border-gray-200 focus:border-[#003087] focus:outline-none transition-colors"
+                            placeholder="Enter your password">
+                    </div>
+                </div>
+
+                <!-- Error Message -->
+                <div id="errorMessage" class="hidden bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-xl text-sm font-semibold">
+                    Invalid username or password
+                </div>
+
+                <button type="submit" 
+                    class="w-full py-4 rounded-xl font-bold text-[#003087] shadow-lg transition-all hover:shadow-xl transform hover:-translate-y-0.5"
+                    style="background: linear-gradient(135deg, #FFED00, #FFCC00);">
+                    Sign In
+                </button>
+            </form>
+
+            <!-- Student Registration Link -->
+            <div id="studentRegister" class="mt-6 text-center">
+                <p class="text-gray-600 text-sm">
+                    Don't have an account? 
+                    <button onclick="showRegister()" class="text-[#003087] font-bold hover:underline">Register as Student</button>
+                </p>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <p class="text-center text-[#FFCC00] text-sm mt-6 opacity-80">
+            &copy; 2024 Lab Management System
+        </p>
+    </div>
+
+    <!-- Registration Modal -->
+    <div id="registerModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden items-center justify-center z-50">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 p-8 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold text-[#003087]">Student Registration</h2>
+                <button onclick="hideRegister()" class="p-2 hover:bg-gray-100 rounded-lg transition-colors">
+                    <i data-lucide="x" style="width: 24px; height: 24px;"></i>
+                </button>
+            </div>
+
+            <form id="registerForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">Full Name *</label>
+                    <input type="text" id="regFullname" required
+                        class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-[#003087] focus:outline-none"
+                        placeholder="Enter your full name">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">Student ID *</label>
+                    <input type="text" id="regStudentId" required
+                        class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-[#003087] focus:outline-none"
+                        placeholder="Enter your student ID">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">Username *</label>
+                    <input type="text" id="regUsername" required
+                        class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-[#003087] focus:outline-none"
+                        placeholder="Choose a username">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">Password *</label>
+                    <input type="password" id="regPassword" required minlength="8"
+                        class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-[#003087] focus:outline-none"
+                        placeholder="Create password (min 8 chars)">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">Confirm Password *</label>
+                    <input type="password" id="regConfirm" required
+                        class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-[#003087] focus:outline-none"
+                        placeholder="Confirm your password">
+                </div>
+
+                <div id="regError" class="hidden bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-xl text-sm font-semibold"></div>
+
+                <button type="submit" 
+                    class="w-full py-4 rounded-xl font-bold text-[#003087] shadow-lg transition-all hover:shadow-xl"
+                    style="background: linear-gradient(135deg, #FFED00, #FFCC00);">
+                    Register
+                </button>
+
+                <p class="text-xs text-gray-500 text-center">
+                    Your account will require admin approval before you can log in.
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // LOGIN PAGE LOGIC - NO AUTO-REDIRECT
+        // ============================================
+        
+        let currentRole = 'student';
+
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // Switch between Student and Admin tabs
+        function switchTab(role) {
+            currentRole = role;
+            const studentTab = document.getElementById('tab-student');
+            const adminTab = document.getElementById('tab-admin');
+            const registerLink = document.getElementById('studentRegister');
+
+            if (role === 'student') {
+                studentTab.className = 'flex-1 py-2.5 rounded-lg text-sm font-bold transition-all bg-white shadow-sm text-[#003087]';
+                adminTab.className = 'flex-1 py-2.5 rounded-lg text-sm font-bold transition-all text-gray-500';
+                registerLink.classList.remove('hidden');
+            } else {
+                adminTab.className = 'flex-1 py-2.5 rounded-lg text-sm font-bold transition-all bg-white shadow-sm text-[#003087]';
+                studentTab.className = 'flex-1 py-2.5 rounded-lg text-sm font-bold transition-all text-gray-500';
+                registerLink.classList.add('hidden');
+            }
+        }
+
+        // Show registration modal
+        function showRegister() {
+            document.getElementById('registerModal').classList.remove('hidden');
+            document.getElementById('registerModal').classList.add('flex');
+            lucide.createIcons();
+        }
+
+        // Hide registration modal
+        function hideRegister() {
+            document.getElementById('registerModal').classList.add('hidden');
+            document.getElementById('registerModal').classList.remove('flex');
+        }
+
+        // Handle login form submission
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            const errorDiv = document.getElementById('errorMessage');
+            
+            // Get users from localStorage
+            const users = JSON.parse(localStorage.getItem('lab_management_users') || '[]');
+            
+            // Find matching user
+            const user = users.find(u => u.username === username && u.password === password);
+            
+            if (user) {
+                // Check if account is active and approved
+                if (!user.isActive) {
+                    errorDiv.textContent = 'Your account has been deactivated. Contact admin.';
+                    errorDiv.classList.remove('hidden');
+                    return;
+                }
+                
+                if (user.role === 'student' && !user.isApproved) {
+                    errorDiv.textContent = 'Your account is pending admin approval.';
+                    errorDiv.classList.remove('hidden');
+                    return;
+                }
+                
+                // Valid login - store session and redirect ONCE
+                const session = {
+                    user: user,
+                    timestamp: Date.now()
+                };
+                localStorage.setItem('lab_management_session', JSON.stringify(session));
+                
+                // Redirect based on role (ONE TIME, no loop)
+                if (user.role === 'student') {
+                    window.location.href = 'student.html';
+                } else {
+                    window.location.href = 'admin.html';
+                }
+            } else {
+                errorDiv.textContent = 'Invalid username or password';
+                errorDiv.classList.remove('hidden');
+            }
+        });
+
+        // Handle registration form submission
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const fullname = document.getElementById('regFullname').value.trim();
+            const studentId = document.getElementById('regStudentId').value.trim();
+            const username = document.getElementById('regUsername').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const confirm = document.getElementById('regConfirm').value;
+            const errorDiv = document.getElementById('regError');
+            
+            // Validation
+            if (password !== confirm) {
+                errorDiv.textContent = 'Passwords do not match';
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+            
+            if (password.length < 8) {
+                errorDiv.textContent = 'Password must be at least 8 characters';
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+            
+            // Get existing users
+            const users = JSON.parse(localStorage.getItem('lab_management_users') || '[]');
+            
+            // Check username uniqueness
+            if (users.some(u => u.username === username)) {
+                errorDiv.textContent = 'Username already exists';
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+            
+            // Create new student user
+            const newUser = {
+                id: 'user_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9),
+                username: username,
+                password: password,
+                role: 'student',
+                fullName: fullname,
+                studentId: studentId,
+                isActive: true,
+                isApproved: false,
+                createdAt: new Date().toISOString()
+            };
+            
+            users.push(newUser);
+            localStorage.setItem('lab_management_users', JSON.stringify(users));
+            
+            // Show success and close modal
+            alert('Registration successful! Please wait for admin approval.');
+            hideRegister();
+            document.getElementById('registerForm').reset();
+        });
+
+        // Clear error messages on input
+        document.getElementById('username').addEventListener('input', () => {
+            document.getElementById('errorMessage').classList.add('hidden');
+        });
+        document.getElementById('password').addEventListener('input', () => {
+            document.getElementById('errorMessage').classList.add('hidden');
+        });
+
+        // Initialize default admin account if none exists
+        function initDefaultAdmin() {
+            const users = JSON.parse(localStorage.getItem('lab_management_users') || '[]');
+            
+            // Check if any admin/super_admin exists
+            const hasAdmin = users.some(u => u.role === 'admin' || u.role === 'super_admin');
+            
+            if (!hasAdmin) {
+                // Create default super admin
+                const defaultAdmin = {
+                    id: 'admin_default',
+                    username: 'admin',
+                    password: 'admin123',
+                    role: 'super_admin',
+                    fullName: 'System Administrator',
+                    isActive: true,
+                    isApproved: true,
+                    createdAt: new Date().toISOString()
+                };
+                users.push(defaultAdmin);
+                localStorage.setItem('lab_management_users', JSON.stringify(users));
+                console.log('Default admin created: admin/admin123');
+            }
+        }
+
+        // Initialize 6 laboratories with 5 computers each
+        function initDefaultComputers() {
+            const computers = JSON.parse(localStorage.getItem('lab_management_computers') || '[]');
+            
+            // Only initialize if no computers exist
+            if (computers.length === 0) {
+                const labs = ['lab-1', 'lab-2', 'lab-3', 'lab-4', 'lab-5', 'lab-6'];
+                const newComputers = [];
+                
+                labs.forEach((labId, labIndex) => {
+                    for (let i = 1; i <= 5; i++) {
+                        newComputers.push({
+                            id: `comp_${labId}_${i}`,
+                            labId: labId,
+                            labName: `Laboratory ${labIndex + 1}`,
+                            computerNumber: i,
+                            status: 'working',
+                            os: 'Windows 11 Pro',
+                            processor: 'Intel Core i5-12400 (12th Gen)',
+                            ram: '16GB DDR4 3200MHz',
+                            storage: '512GB PCIe 4.0 NVMe SSD',
+                            graphics: 'Intel UHD Graphics 730',
+                            display: '24" 1080p 60Hz IPS',
+                            formFactor: 'Mid-Tower Desktop',
+                            createdAt: new Date().toISOString()
+                        });
+                    }
+                });
+                
+                localStorage.setItem('lab_management_computers', JSON.stringify(newComputers));
+                console.log(`Initialized ${newComputers.length} computers across 6 laboratories`);
+            }
+        }
+
+        // Run initialization
+        initDefaultAdmin();
+        initDefaultComputers();
+    </script>
+
+</body>
+</html>

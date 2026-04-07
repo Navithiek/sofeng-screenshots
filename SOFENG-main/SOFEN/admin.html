@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Lab Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="min-h-screen bg-gray-50">
+    
+    <!-- Header -->
+    <header class="bg-[#003087] border-b border-[#FFED00]/30 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#FFED00] to-[#FFCC00] flex items-center justify-center">
+                    <i data-lucide="shield" class="text-[#003087]" style="width: 24px; height: 24px;"></i>
+                </div>
+                <div>
+                    <h1 class="text-[#FFED00] font-bold text-lg">Admin Dashboard</h1>
+                    <p class="text-xs text-[#FFCC00]">Lab Management System</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                <!-- User Info -->
+                <div class="flex items-center gap-3 bg-white/10 rounded-xl px-4 py-2">
+                    <div class="w-8 h-8 rounded-full bg-gradient-to-br from-[#FFED00] to-[#FFCC00] flex items-center justify-center">
+                        <i data-lucide="user-cog" class="text-[#003087]" style="width: 16px; height: 16px;"></i>
+                    </div>
+                    <div>
+                        <p id="adminName" class="text-sm font-bold text-white">Loading...</p>
+                        <span id="adminRole" class="text-xs bg-[#FFED00] text-[#003087] px-2 py-0.5 rounded-full font-bold">Admin</span>
+                    </div>
+                </div>
+                
+                <!-- Logout Button -->
+                <button onclick="logout()" class="px-4 py-2 rounded-xl bg-red-500 hover:bg-red-600 text-white transition-colors flex items-center gap-2 font-semibold">
+                    <i data-lucide="log-out" style="width: 18px; height: 18px;"></i>
+                    Logout
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-white border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex gap-2">
+                <button onclick="showSection('dashboard')" id="nav-dashboard" class="nav-tab active px-4 py-4 font-bold text-sm border-b-2 border-[#003087] text-[#003087]">
+                    Dashboard
+                </button>
+                <button onclick="showSection('computers')" id="nav-computers" class="nav-tab px-4 py-4 font-bold text-sm border-b-2 border-transparent text-gray-500 hover:text-gray-700">
+                    Computers
+                </button>
+                <button onclick="showSection('users')" id="nav-users" class="nav-tab px-4 py-4 font-bold text-sm border-b-2 border-transparent text-gray-500 hover:text-gray-700">
+                    Users
+                </button>
+                <button onclick="showSection('feedback')" id="nav-feedback" class="nav-tab px-4 py-4 font-bold text-sm border-b-2 border-transparent text-gray-500 hover:text-gray-700">
+                    Feedback
+                </button>
+                <button onclick="showSection('logs')" id="nav-logs" class="nav-tab px-4 py-4 font-bold text-sm border-b-2 border-transparent text-gray-500 hover:text-gray-700">
+                    Activity Logs
+                </button>
+                <button onclick="showSection('recently-deleted')" id="nav-recently-deleted" class="nav-tab px-4 py-4 font-bold text-sm border-b-2 border-transparent text-gray-500 hover:text-gray-700">
+                    Recently Deleted
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-6 py-8">
+        
+        <!-- DASHBOARD SECTION -->
+        <section id="dashboard" class="page-section">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">Dashboard Overview</h2>
+            
+            <!-- Stats Grid -->
+            <div class="grid md:grid-cols-4 gap-4 mb-8">
+                <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center">
+                            <i data-lucide="monitor" class="text-blue-600" style="width: 20px; height: 20px;"></i>
+                        </div>
+                        <p class="text-gray-500 text-sm font-semibold">Total Computers</p>
+                    </div>
+                    <p id="statTotalComputers" class="text-3xl font-bold text-gray-800">0</p>
+                </div>
+                
+                <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="w-10 h-10 rounded-lg bg-green-100 flex items-center justify-center">
+                            <i data-lucide="check-circle" class="text-green-600" style="width: 20px; height: 20px;"></i>
+                        </div>
+                        <p class="text-gray-500 text-sm font-semibold">Operational</p>
+                    </div>
+                    <p id="statOperational" class="text-3xl font-bold text-gray-800">0</p>
+                </div>
+                
+                <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="w-10 h-10 rounded-lg bg-red-100 flex items-center justify-center">
+                            <i data-lucide="alert-triangle" class="text-red-600" style="width: 20px; height: 20px;"></i>
+                        </div>
+                        <p class="text-gray-500 text-sm font-semibold">Need Repair</p>
+                    </div>
+                    <p id="statNeedsRepair" class="text-3xl font-bold text-gray-800">0</p>
+                </div>
+                
+                <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="w-10 h-10 rounded-lg bg-amber-100 flex items-center justify-center">
+                            <i data-lucide="message-square" class="text-amber-600" style="width: 20px; height: 20px;"></i>
+                        </div>
+                        <p class="text-gray-500 text-sm font-semibold">Pending Reports</p>
+                    </div>
+                    <p id="statPendingReports" class="text-3xl font-bold text-gray-800">0</p>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                <h3 class="font-bold text-gray-800 mb-4">Recent Activity</h3>
+                <div id="recentActivity" class="space-y-3">
+                    <p class="text-gray-500 text-center py-4">No recent activity</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- COMPUTERS SECTION -->
+        <section id="computers" class="page-section hidden">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">Computer Management</h2>
+                <button onclick="openAddComputerModal()" class="px-4 py-2 bg-[#003087] text-white rounded-lg font-semibold hover:bg-[#002060] transition-colors flex items-center gap-2">
+                    <i data-lucide="plus" style="width: 18px; height: 18px;"></i>
+                    Add Computer
+                </button>
+            </div>
+
+            <!-- Filters -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-6">
+                <div class="grid md:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Search</label>
+                        <input type="text" id="computerSearch" placeholder="Search computers..."
+                            class="w-full px-4 py-2 rounded-lg border border-gray-200 focus:border-[#003087] focus:outline-none"
+                            oninput="filterComputers()">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Laboratory</label>
+                        <select id="computerLabFilter" onchange="filterComputers()"
+                            class="w-full px-4 py-2 rounded-lg border border-gray-200 focus:border-[#003087] focus:outline-none">
+                            <option value="all">All Labs</option>
+                            <option value="lab-1">Lab 1</option>
+                            <option value="lab-2">Lab 2</option>
+                            <option value="lab-3">Lab 3</option>
+                            <option value="lab-4">Lab 4</option>
+                            <option value="lab-5">Lab 5</option>
+                            <option value="lab-6">Lab 6</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Status</label>
+                        <select id="computerStatusFilter" onchange="filterComputers()"
+                            class="w-full px-4 py-2 rounded-lg border border-gray-200 focus:border-[#003087] focus:outline-none">
+                            <option value="all">All Status</option>
+                            <option value="working">Working</option>
+                            <option value="in_need_of_repair">Needs Repair</option>
+                            <option value="broken">Broken</option>
+                            <option value="okay_to_use">Okay to Use</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Computers Grid Container -->
+            <div id="computersGrid" class="space-y-6">
+                <!-- Computers will be loaded here -->
+            </div>
+        </section>
+
+        <!-- USERS SECTION -->
+        <section id="users" class="page-section hidden">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">User Management</h2>
+                <button onclick="openAddUserModal()" class="px-4 py-2 bg-[#003087] text-white rounded-lg font-semibold hover:bg-[#002060] transition-colors flex items-center gap-2">
+                    <i data-lucide="plus" style="width: 18px; height: 18px;"></i>
+                    Add User
+                </button>
+            </div>
+
+            <!-- Users Table -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                <table class="w-full">
+                    <thead class="bg-gray-50 border-b border-gray-200">
+                        <tr>
+                            <th class="px-6 py-4 text-left text-sm font-bold text-gray-700">Name</th>
+                            <th class="px-6 py-4 text-left text-sm font-bold text-gray-700">Username</th>
+                            <th class="px-6 py-4 text-left text-sm font-bold text-gray-700">Role</th>
+                            <th class="px-6 py-4 text-left text-sm font-bold text-gray-700">Status</th>
+                            <th class="px-6 py-4 text-right text-sm font-bold text-gray-700">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTableBody">
+                        <!-- Users will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- FEEDBACK SECTION -->
+        <section id="feedback" class="page-section hidden">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">Student Feedback</h2>
+            
+            <!-- Filters -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-6">
+                <div class="grid md:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Laboratory</label>
+                        <select id="feedbackLabFilter" onchange="loadFeedback()"
+                            class="w-full px-4 py-2 rounded-lg border border-gray-200 focus:border-[#003087] focus:outline-none">
+                            <option value="all">All Labs</option>
+                            <option value="lab-1">Lab 1</option>
+                            <option value="lab-2">Lab 2</option>
+                            <option value="lab-3">Lab 3</option>
+                            <option value="lab-4">Lab 4</option>
+                            <option value="lab-5">Lab 5</option>
+                            <option value="lab-6">Lab 6</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Status</label>
+                        <select id="feedbackStatusFilter" onchange="loadFeedback()"
+                            class="w-full px-4 py-2 rounded-lg border border-gray-200 focus:border-[#003087] focus:outline-none">
+                            <option value="all">All Status</option>
+                            <option value="pending_review">Pending</option>
+                            <option value="in_progress">In Progress</option>
+                            <option value="resolved">Resolved</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Priority</label>
+                        <select id="feedbackPriorityFilter" onchange="loadFeedback()"
+                            class="w-full px-4 py-2 rounded-lg border border-gray-200 focus:border-[#003087] focus:outline-none">
+                            <option value="all">All Priorities</option>
+                            <option value="critical">Critical</option>
+                            <option value="high">High</option>
+                            <option value="medium">Medium</option>
+                            <option value="low">Low</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feedback List -->
+            <div id="feedbackList" class="space-y-4">
+                <!-- Feedback items will be loaded here -->
+            </div>
+        </section>
+
+        <!-- LOGS SECTION -->
+        <section id="logs" class="page-section hidden">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">Activity Logs</h2>
+                <div class="relative w-72">
+                    <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" style="width: 18px; height: 18px;"></i>
+                    <input type="text" id="logSearch" placeholder="Search recent activities..." class="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-200 focus:border-[#003087] focus:outline-none text-sm" oninput="loadLogs()">
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                <div id="activityLogs" class="space-y-3 max-h-[600px] overflow-y-auto">
+                    <!-- Logs will be loaded here -->
+                    <p class="text-gray-500 text-center py-4">No activity logs</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- RECENTLY DELETED SECTION -->
+        <section id="recently-deleted" class="page-section hidden">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">Recently Deleted Computers</h2>
+            </div>
+            
+            <!-- Deleted Computers Grid -->
+            <div id="recentlyDeletedGrid" class="space-y-6">
+                <!-- Deleted Computers will be loaded here -->
+            </div>
+        </section>
+    </main>
+
+    <!-- MODALS -->
+    <div id="modalOverlay" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center backdrop-blur-sm">
+        
+        <!-- Add Computer Modal -->
+        <div id="addComputerModal" class="bg-white rounded-2xl w-full max-w-lg mx-4 overflow-hidden shadow-2xl hidden flex flex-col max-h-[90vh]">
+            <div class="px-6 py-4 bg-[#003087] flex justify-between items-center shrink-0">
+                <h3 class="text-white font-bold flex items-center gap-2">
+                    <i data-lucide="monitor" style="width: 18px; height: 18px;"></i>
+                    Add Computer
+                </h3>
+                <button onclick="closeAddComputerModal()" class="text-[#FFED00] hover:text-white transition-colors">
+                    <i data-lucide="x" style="width: 20px; height: 20px;"></i>
+                </button>
+            </div>
+            <form id="addComputerForm" onsubmit="submitAddComputer(event)" class="p-6 flex-1 overflow-y-auto w-full">
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Laboratory *</label>
+                        <select id="newComputerLab" required class="w-full px-4 py-2 rounded-lg border border-gray-200 focus:border-[#003087] focus:outline-none">
+                            <option value="">— Select Lab —</option>
+                            <option value="lab-1">Lab 1</option>
+                            <option value="lab-2">Lab 2</option>
+                            <option value="lab-3">Lab 3</option>
+                            <option value="lab-4">Lab 4</option>
+                            <option value="lab-5">Lab 5</option>
+                            <option value="lab-6">Lab 6</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Computer Number *</label>
+                        <input type="number" id="newComputerNum" required min="1" class="w-full px-4 py-2 rounded-lg border border-gray-200 focus:border-[#003087] focus:outline-none" placeholder="e.g., 1">
+                    </div>
+                </div>
+
+                <div class="border-t border-gray-100 pt-4 mb-4">
+                    <h4 class="font-bold text-gray-800 mb-3 text-sm">Computer Specifications</h4>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-1">Operating System *</label>
+                            <select id="newComputerOS" required class="w-full px-3 py-2 text-sm rounded-lg border border-gray-200 focus:border-[#003087] focus:outline-none">
+                                <option value="Windows 11 Pro">Windows 11 Pro</option>
+                                <option value="Windows 10 Pro">Windows 10 Pro</option>
+                                <option value="Ubuntu 24.04 LTS">Ubuntu 24.04 LTS</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-1">Processor *</label>
+                            <select id="newComputerCPU" required class="w-full px-3 py-2 text-sm rounded-lg border border-gray-200 focus:border-[#003087] focus:outline-none">
+                                <option value="Intel Core i5-12400 (12th Gen)">Intel Core i5-12400 (12th Gen)</option>
+                                <option value="Intel Core i7-13700 (13th Gen)">Intel Core i7-13700 (13th Gen)</option>
+                                <option value="Intel Core i9-14900K (14th Gen)">Intel Core i9-14900K (14th Gen)</option>
+                                <option value="AMD Ryzen 5 7600">AMD Ryzen 5 7600</option>
+                                <option value="AMD Ryzen 7 7700X">AMD Ryzen 7 7700X</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-1">RAM *</label>
+                            <select id="newComputerRAM" required class="w-full px-3 py-2 text-sm rounded-lg border border-gray-200 focus:border-[#003087] focus:outline-none">
+                                <option value="8GB DDR4 3200MHz">8GB DDR4 3200MHz</option>
+                                <option value="16GB DDR4 3200MHz">16GB DDR4 3200MHz</option>
+                                <option value="32GB DDR5 5600MHz">32GB DDR5 5600MHz</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-1">Storage *</label>
+                            <select id="newComputerStorage" required class="w-full px-3 py-2 text-sm rounded-lg border border-gray-200 focus:border-[#003087] focus:outline-none">
+                                <option value="256GB PCIe 3.0 NVMe SSD">256GB PCIe 3.0 NVMe SSD</option>
+                                <option value="512GB PCIe 4.0 NVMe SSD">512GB PCIe 4.0 NVMe SSD</option>
+                                <option value="1TB PCIe 4.0 NVMe SSD">1TB PCIe 4.0 NVMe SSD</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-1">Graphics *</label>
+                            <select id="newComputerGPU" required class="w-full px-3 py-2 text-sm rounded-lg border border-gray-200 focus:border-[#003087] focus:outline-none">
+                                <option value="Intel UHD Graphics 730">Intel UHD Graphics 730</option>
+                                <option value="NVIDIA RTX 3060 12GB">NVIDIA RTX 3060 12GB</option>
+                                <option value="NVIDIA RTX 4060 8GB">NVIDIA RTX 4060 8GB</option>
+                                <option value="NVIDIA RTX 4070 12GB">NVIDIA RTX 4070 12GB</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-1">Display *</label>
+                            <select id="newComputerDisplay" required class="w-full px-3 py-2 text-sm rounded-lg border border-gray-200 focus:border-[#003087] focus:outline-none">
+                                <option value='24" 1080p 60Hz IPS'>24" 1080p 60Hz IPS</option>
+                                <option value='24" 1080p 144Hz IPS'>24" 1080p 144Hz IPS</option>
+                                <option value='27" 2K 144Hz IPS'>27" 2K 144Hz IPS</option>
+                                <option value="None (System Unit Only)">None (System Unit Only)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-1">Form Factor *</label>
+                            <select id="newComputerForm" required class="w-full px-3 py-2 text-sm rounded-lg border border-gray-200 focus:border-[#003087] focus:outline-none">
+                                <option value="Mid-Tower Desktop">Mid-Tower Desktop</option>
+                                <option value="Small Form Factor (SFF)">Small Form Factor (SFF)</option>
+                                <option value="Micro Desktop">Micro Desktop</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-1">Initial Status *</label>
+                            <select id="newComputerStatus" required class="w-full px-3 py-2 text-sm rounded-lg border border-gray-200 focus:border-[#003087] focus:outline-none">
+                                <option value="working">Working</option>
+                                <option value="okay_to_use">Okay to Use</option>
+                                <option value="in_need_of_repair">Needs Repair</option>
+                                <option value="broken">Broken</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-4 flex gap-3 shrink-0">
+                    <button type="button" onclick="closeAddComputerModal()" class="flex-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg font-bold hover:bg-gray-200 transition-colors">Cancel</button>
+                    <button type="submit" class="flex-1 px-4 py-2 bg-[#003087] text-white rounded-lg font-bold hover:bg-[#002060] transition-colors">Add Computer</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Add User Modal -->
+        <div id="addUserModal" class="bg-white rounded-2xl w-full max-w-md mx-4 overflow-hidden shadow-2xl hidden">
+            <div class="px-6 py-4 bg-[#003087] flex justify-between items-center">
+                <h3 class="text-white font-bold flex items-center gap-2">
+                    <i data-lucide="user-plus" style="width: 18px; height: 18px;"></i>
+                    Add User
+                </h3>
+                <button onclick="closeAddUserModal()" class="text-[#FFED00] hover:text-white transition-colors">
+                    <i data-lucide="x" style="width: 20px; height: 20px;"></i>
+                </button>
+            </div>
+            <form id="addUserForm" onsubmit="submitAddUser(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">Full Name *</label>
+                    <input type="text" id="newUserName" required class="w-full px-4 py-2 rounded-lg border border-gray-200 focus:border-[#003087] focus:outline-none" placeholder="e.g., Juan Dela Cruz">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">Username *</label>
+                    <input type="text" id="newUserUsername" required class="w-full px-4 py-2 rounded-lg border border-gray-200 focus:border-[#003087] focus:outline-none" placeholder="Username">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">Password *</label>
+                    <input type="password" id="newUserPassword" required minlength="8" class="w-full px-4 py-2 rounded-lg border border-gray-200 focus:border-[#003087] focus:outline-none" placeholder="Minimum 8 characters">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">Role *</label>
+                    <select id="newUserRole" required class="w-full px-4 py-2 rounded-lg border border-gray-200 focus:border-[#003087] focus:outline-none">
+                        <option value="student">Student</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <div class="pt-4 flex gap-3">
+                    <button type="button" onclick="closeAddUserModal()" class="flex-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg font-bold hover:bg-gray-200 transition-colors">Cancel</button>
+                    <button type="submit" class="flex-1 px-4 py-2 bg-[#003087] text-white rounded-lg font-bold hover:bg-[#002060] transition-colors">Create User</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Edit Computer Modal -->
+        <div id="editComputerModal" class="bg-white rounded-2xl w-full max-w-lg mx-4 overflow-hidden shadow-2xl hidden flex flex-col max-h-[90vh]">
+            <div class="px-6 py-4 bg-[#003087] flex justify-between items-center shrink-0">
+                <h3 class="text-white font-bold flex items-center gap-2">
+                    <i data-lucide="edit-3" style="width: 18px; height: 18px;"></i>
+                    Edit Computer
+                </h3>
+                <button onclick="closeEditComputerModal()" class="text-[#FFED00] hover:text-white transition-colors">
+                    <i data-lucide="x" style="width: 20px; height: 20px;"></i>
+                </button>
+            </div>
+            <form id="editComputerForm" onsubmit="submitEditComputer(event)" class="p-6 flex-1 overflow-y-auto w-full">
+                <input type="hidden" id="editCompId">
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Laboratory *</label>
+                        <select id="editComputerLab" required class="w-full px-4 py-2 rounded-lg border border-gray-200 focus:border-[#003087] focus:outline-none">
+                            <option value="lab-1">Lab 1</option>
+                            <option value="lab-2">Lab 2</option>
+                            <option value="lab-3">Lab 3</option>
+                            <option value="lab-4">Lab 4</option>
+                            <option value="lab-5">Lab 5</option>
+                            <option value="lab-6">Lab 6</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Computer Number *</label>
+                        <input type="number" id="editComputerNum" required min="1" class="w-full px-4 py-2 rounded-lg border border-gray-200 focus:border-[#003087] focus:outline-none" placeholder="e.g., 1">
+                    </div>
+                </div>
+
+                <!-- Bottleneck Warning Element -->
+                <div id="editBottleneckWarning" class="hidden mb-4 bg-amber-50 border border-amber-200 text-amber-700 px-4 py-3 rounded-xl text-sm font-semibold flex items-start gap-2">
+                    <i data-lucide="alert-triangle" style="width: 16px; height: 16px; margin-top: 2px;"></i>
+                    <span>Possible Bottleneck Detected: Mismatched components can significantly reduce performance. Consider ensuring your Processor and RAM properly match your target GPU's capabilities.</span>
+                </div>
+
+                <div class="border-t border-gray-100 pt-4 mb-4">
+                    <h4 class="font-bold text-gray-800 mb-3 text-sm">Computer Specifications</h4>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-1">Operating System *</label>
+                            <select id="editComputerOS" required class="w-full px-3 py-2 text-sm rounded-lg border border-gray-200 focus:border-[#003087] focus:outline-none">
+                                <option value="Windows 11 Pro">Windows 11 Pro</option>
+                                <option value="Windows 10 Pro">Windows 10 Pro</option>
+                                <option value="Ubuntu 24.04 LTS">Ubuntu 24.04 LTS</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-1">Processor *</label>
+                            <select id="editComputerCPU" required class="w-full px-3 py-2 text-sm rounded-lg border border-gray-200 focus:border-[#003087] focus:outline-none" onchange="checkEditBottleneck()">
+                                <option value="Intel Core i5-12400 (12th Gen)">Intel Core i5-12400 (12th Gen)</option>
+                                <option value="Intel Core i7-13700 (13th Gen)">Intel Core i7-13700 (13th Gen)</option>
+                                <option value="Intel Core i9-14900K (14th Gen)">Intel Core i9-14900K (14th Gen)</option>
+                                <option value="AMD Ryzen 5 7600">AMD Ryzen 5 7600</option>
+                                <option value="AMD Ryzen 7 7700X">AMD Ryzen 7 7700X</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-1">RAM *</label>
+                            <select id="editComputerRAM" required class="w-full px-3 py-2 text-sm rounded-lg border border-gray-200 focus:border-[#003087] focus:outline-none" onchange="checkEditBottleneck()">
+                                <option value="8GB DDR4 3200MHz">8GB DDR4 3200MHz</option>
+                                <option value="16GB DDR4 3200MHz">16GB DDR4 3200MHz</option>
+                                <option value="32GB DDR5 5600MHz">32GB DDR5 5600MHz</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-1">Storage *</label>
+                            <select id="editComputerStorage" required class="w-full px-3 py-2 text-sm rounded-lg border border-gray-200 focus:border-[#003087] focus:outline-none">
+                                <option value="256GB PCIe 3.0 NVMe SSD">256GB PCIe 3.0 NVMe SSD</option>
+                                <option value="512GB PCIe 4.0 NVMe SSD">512GB PCIe 4.0 NVMe SSD</option>
+                                <option value="1TB PCIe 4.0 NVMe SSD">1TB PCIe 4.0 NVMe SSD</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-1">Graphics *</label>
+                            <select id="editComputerGPU" required class="w-full px-3 py-2 text-sm rounded-lg border border-gray-200 focus:border-[#003087] focus:outline-none" onchange="checkEditBottleneck()">
+                                <option value="Intel UHD Graphics 730">Intel UHD Graphics 730</option>
+                                <option value="NVIDIA RTX 3060 12GB">NVIDIA RTX 3060 12GB</option>
+                                <option value="NVIDIA RTX 4060 8GB">NVIDIA RTX 4060 8GB</option>
+                                <option value="NVIDIA RTX 4070 12GB">NVIDIA RTX 4070 12GB</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-1">Display *</label>
+                            <select id="editComputerDisplay" required class="w-full px-3 py-2 text-sm rounded-lg border border-gray-200 focus:border-[#003087] focus:outline-none">
+                                <option value='24" 1080p 60Hz IPS'>24" 1080p 60Hz IPS</option>
+                                <option value='24" 1080p 144Hz IPS'>24" 1080p 144Hz IPS</option>
+                                <option value='27" 2K 144Hz IPS'>27" 2K 144Hz IPS</option>
+                                <option value="None (System Unit Only)">None (System Unit Only)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-1">Form Factor *</label>
+                            <select id="editComputerFormStyle" required class="w-full px-3 py-2 text-sm rounded-lg border border-gray-200 focus:border-[#003087] focus:outline-none">
+                                <option value="Mid-Tower Desktop">Mid-Tower Desktop</option>
+                                <option value="Small Form Factor (SFF)">Small Form Factor (SFF)</option>
+                                <option value="Micro Desktop">Micro Desktop</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-1">Status *</label>
+                            <select id="editComputerStatus" required class="w-full px-3 py-2 text-sm rounded-lg border border-gray-200 focus:border-[#003087] focus:outline-none">
+                                <option value="working">Working</option>
+                                <option value="okay_to_use">Okay to Use</option>
+                                <option value="in_need_of_repair">Needs Repair</option>
+                                <option value="broken">Broken</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-4 flex gap-3 shrink-0">
+                    <button type="button" onclick="closeEditComputerModal()" class="flex-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg font-bold hover:bg-gray-200 transition-colors">Cancel</button>
+                    <button type="submit" class="flex-1 px-4 py-2 bg-[#003087] text-white rounded-lg font-bold hover:bg-[#002060] transition-colors">Save Changes</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- View Computer Modal -->
+	<div id="viewComputerModal" class="bg-white rounded-2xl w-full max-w-lg mx-4 overflow-hidden shadow-2xl hidden transform transition-all">
+		<div class="px-6 py-4 bg-[#003087] flex justify-between items-center">
+			<h3 class="text-white font-bold flex items-center gap-2">
+				<i data-lucide="info" style="width: 18px; height: 18px;"></i>
+				Computer Details
+			</h3>
+			<button onclick="closeViewComputerModal()" class="text-[#FFED00] hover:text-white transition-colors">
+				<i data-lucide="x" style="width: 20px; height: 20px;"></i>
+			</button>
+		</div>
+		<div class="p-6">
+			<div class="flex items-center justify-between border-b pb-4 mb-4">
+				<div>
+					<h4 id="viewCompName" class="text-xl font-bold text-gray-800">PC-01</h4>
+					<p id="viewCompLab" class="text-sm text-gray-500">Lab 1</p>
+				</div>
+				<span id="viewCompStatus" class="px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700">WORKING</span>
+			</div>
+			<div class="grid grid-cols-2 gap-y-4 gap-x-6 text-sm">
+				<div>
+					<p class="text-gray-500 font-semibold mb-1">Operating System</p>
+					<p id="viewCompOS" class="text-gray-800 font-medium">-</p>
+				</div>
+				<div>
+					<p class="text-gray-500 font-semibold mb-1">Processor / CPU</p>
+					<p id="viewCompCPU" class="text-gray-800 font-medium">-</p>
+				</div>
+				<div>
+					<p class="text-gray-500 font-semibold mb-1">RAM</p>
+					<p id="viewCompRAM" class="text-gray-800 font-medium">-</p>
+				</div>
+				<div>
+					<p class="text-gray-500 font-semibold mb-1">Storage</p>
+					<p id="viewCompStorage" class="text-gray-800 font-medium">-</p>
+				</div>
+				<div>
+					<p class="text-gray-500 font-semibold mb-1">Graphics</p>
+					<p id="viewCompGPU" class="text-gray-800 font-medium">-</p>
+				</div>
+				<div>
+					<p class="text-gray-500 font-semibold mb-1">Display</p>
+					<p id="viewCompDisplay" class="text-gray-800 font-medium">-</p>
+				</div>
+				<div class="col-span-2">
+					<p class="text-gray-500 font-semibold mb-1">Form Factor & Status</p>
+					<p id="viewCompForm" class="text-gray-800 font-medium">-</p>
+				</div>
+			</div>
+			<div class="mt-6 pt-4 border-t border-gray-100 flex justify-end">
+				<button onclick="closeViewComputerModal()" class="px-6 py-2 bg-[#003087] text-white rounded-lg font-bold hover:bg-[#002060] transition-colors">Close Details</button>
+			</div>
+		</div>
+	</div>
+
+	<!-- Remove Computer Modal -->
+	<div id="removeComputerModal" class="bg-white rounded-2xl w-full max-w-sm mx-4 overflow-hidden shadow-2xl hidden transform transition-all">
+		<div class="px-6 py-4 bg-red-600 flex justify-between items-center">
+			<h3 class="text-white font-bold flex items-center gap-2">
+				<i data-lucide="trash-2" style="width: 18px; height: 18px;"></i>
+				Remove Computer
+			</h3>
+			<button onclick="closeRemoveComputerModal()" class="text-red-200 hover:text-white transition-colors">
+				<i data-lucide="x" style="width: 20px; height: 20px;"></i>
+			</button>
+		</div>
+		<form id="removeComputerForm" onsubmit="submitRemoveComputer(event)" class="p-6 space-y-4">
+			<input type="hidden" id="removeCompId">
+			<p class="text-sm text-gray-600 mb-4">You are about to securely remove <strong id="removeCompName" class="text-gray-800"></strong>. Please specify the reason:</p>
+			<div>
+				<label class="block text-sm font-bold text-gray-700 mb-2">Primary Reason *</label>
+				<select id="removeCompReason" required class="w-full px-4 py-2 rounded-lg border border-gray-200 focus:border-red-500 focus:outline-none">
+					<option value="">— Select Reason —</option>
+					<option value="upgrading">Upgrading</option>
+					<option value="trashing">Trashing</option>
+				</select>
+			</div>
+			<div class="pt-4 flex gap-3">
+				<button type="button" onclick="closeRemoveComputerModal()" class="flex-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg font-bold hover:bg-gray-200 transition-colors">Cancel</button>
+				<button type="submit" class="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg font-bold hover:bg-red-700 transition-colors">Remove PC</button>
+			</div>
+		</form>
+	</div>
+
+	<!-- Restore Conflict Modal -->
+	<div id="restoreConflictModal" class="bg-white rounded-2xl w-full max-w-md mx-4 overflow-hidden shadow-2xl hidden transform transition-all">
+		<div class="px-6 py-4 bg-amber-500 flex justify-between items-center">
+			<h3 class="text-white font-bold flex items-center gap-2">
+				<i data-lucide="alert-triangle" style="width: 18px; height: 18px;"></i>
+				Restore Conflict
+			</h3>
+			<button onclick="closeRestoreConflictModal()" class="text-amber-100 hover:text-white transition-colors">
+				<i data-lucide="x" style="width: 20px; height: 20px;"></i>
+			</button>
+		</div>
+		<div class="p-6">
+			<div class="flex items-start gap-4 mb-4">
+				<div class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center flex-shrink-0">
+					<i data-lucide="alert-triangle" style="width: 24px; height: 24px;"></i>
+				</div>
+				<div>
+					<h4 class="text-lg font-bold text-gray-800 mb-1">Active Computer Exists</h4>
+					<p class="text-sm text-gray-600">An active unit is currently assigned as <strong id="conflictCompName"></strong>.</p>
+					<p class="text-sm text-gray-600 mt-2 font-bold text-red-600">Do you want to overwrite it and forcibly restore this deleted unit?</p>
+				</div>
+			</div>
+            <input type="hidden" id="conflictRestoreId">
+			<div class="mt-6 pt-4 border-t border-gray-100 flex gap-3">
+				<button onclick="closeRestoreConflictModal()" class="flex-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg font-bold hover:bg-gray-200 transition-colors">Cancel</button>
+				<button onclick="confirmRestoreConflict()" class="flex-1 px-4 py-2 bg-amber-500 text-white rounded-lg font-bold hover:bg-amber-600 transition-colors">Replace</button>
+			</div>
+		</div>
+	</div>
+
+    </div>
+
+    <!-- Confirm Action Modal -->
+    <div id="confirmOverlay" class="fixed inset-0 bg-black/60 z-[60] hidden flex items-center justify-center backdrop-blur-sm">
+        <div id="confirmActionModal" class="bg-white rounded-2xl w-full max-w-sm mx-4 overflow-hidden shadow-2xl transform transition-all">
+            <div class="px-6 py-4 bg-[#003087] flex justify-between items-center">
+                <h3 id="confirmActionTitle" class="text-white font-bold flex items-center gap-2">
+                    <i data-lucide="help-circle" style="width: 18px; height: 18px;"></i>
+                    Confirm Action
+                </h3>
+                <button onclick="closeConfirmModal()" class="text-[#FFED00] hover:text-white transition-colors">
+                    <i data-lucide="x" style="width: 20px; height: 20px;"></i>
+                </button>
+            </div>
+            <div class="p-6">
+                <p id="confirmActionMessage" class="text-sm text-gray-700 mb-6 font-medium">Are you sure you want to proceed?</p>
+                <div class="flex gap-3">
+                    <button onclick="closeConfirmModal()" class="flex-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg font-bold hover:bg-gray-200 transition-colors">Cancel</button>
+                    <button id="confirmActionBtn" onclick="handleConfirmYes()" class="flex-1 px-4 py-2 bg-[#003087] text-white rounded-lg font-bold hover:bg-[#002060] transition-colors">Confirm</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete User Confirmation Modal -->
+    <div id="deleteUserOverlay" class="fixed inset-0 bg-black/60 z-[70] hidden items-center justify-center backdrop-blur-sm">
+        <div id="deleteUserModal" class="bg-white rounded-2xl w-full max-w-sm mx-4 overflow-hidden shadow-2xl transform transition-all scale-95 opacity-0" style="transition: transform 0.25s ease, opacity 0.25s ease;">
+            <!-- Red danger header -->
+            <div class="px-6 py-5 bg-gradient-to-r from-red-600 to-red-500 flex flex-col items-center text-center">
+                <div class="w-14 h-14 rounded-full bg-white/20 flex items-center justify-center mb-3 animate-pulse">
+                    <i data-lucide="user-x" class="text-white" style="width: 28px; height: 28px;"></i>
+                </div>
+                <h3 class="text-white font-bold text-lg">Delete User</h3>
+                <p class="text-red-100 text-xs mt-1">This action cannot be undone</p>
+            </div>
+
+            <!-- Body -->
+            <div class="p-6">
+                <!-- User info card -->
+                <div class="bg-red-50 border border-red-200 rounded-xl p-4 mb-5 flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center shrink-0">
+                        <i data-lucide="user" class="text-red-500" style="width: 18px; height: 18px;"></i>
+                    </div>
+                    <div>
+                        <p id="deleteUserModalName" class="font-bold text-gray-800 text-sm"></p>
+                        <p id="deleteUserModalUsername" class="text-xs text-gray-500"></p>
+                    </div>
+                </div>
+
+                <p class="text-sm text-gray-600 mb-6 text-center">Are you sure you want to permanently delete this user account? All associated data will be removed.</p>
+
+                <div class="flex gap-3">
+                    <button onclick="closeDeleteUserModal()" class="flex-1 px-4 py-2.5 bg-gray-100 text-gray-700 rounded-xl font-bold hover:bg-gray-200 transition-colors">
+                        Cancel
+                    </button>
+                    <button onclick="confirmDeleteUser()" class="flex-1 px-4 py-2.5 bg-red-600 text-white rounded-xl font-bold hover:bg-red-700 transition-colors flex items-center justify-center gap-2">
+                        <i data-lucide="trash-2" style="width: 16px; height: 16px;"></i>
+                        Delete
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Feedback Modal (Student POV) -->
+    <div id="vfmOverlay" class="fixed inset-0 bg-black/60 z-[70] hidden items-center justify-center backdrop-blur-sm">
+        <div id="vfmModal" class="bg-white rounded-2xl w-full max-w-lg mx-4 overflow-hidden shadow-2xl" style="transform:scale(0.95);opacity:0;transition:transform 0.25s ease,opacity 0.25s ease;max-height:90vh;display:flex;flex-direction:column;">
+            <!-- Modal Header -->
+            <div class="px-6 py-4 flex justify-between items-center shrink-0" style="background:linear-gradient(135deg,#003087,#0055cc);">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-[#FFED00] flex items-center justify-center">
+                        <i data-lucide="file-text" class="text-[#003087]" style="width:18px;height:18px;"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-white font-bold text-sm">Student Submission</h3>
+                        <p class="text-blue-200 text-xs">As submitted from Student Portal</p>
+                    </div>
+                </div>
+                <button onclick="closeViewFeedbackModal()" class="text-[#FFED00] hover:text-white transition-colors">
+                    <i data-lucide="x" style="width:20px;height:20px;"></i>
+                </button>
+            </div>
+            <!-- Scrollable Content -->
+            <div id="vfmContent" class="p-6 overflow-y-auto flex-1"></div>
+            <!-- Footer -->
+            <div class="px-6 py-4 border-t border-gray-100 flex justify-end shrink-0">
+                <button onclick="closeViewFeedbackModal()" class="px-6 py-2 bg-[#003087] text-white rounded-xl font-bold hover:bg-[#002060] transition-colors text-sm">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed bottom-6 right-6 z-50 flex flex-col gap-3"></div>
+
+    <script>
+        // ============================================
+        // ADMIN DASHBOARD LOGIC - MANUAL LOGIN/LOGOUT ONLY
+        // ============================================
+        
+        let currentUser = null;
+        let currentSection = 'dashboard';
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            lucide.createIcons();
+            checkAuth();
+        });
+
+        // Check authentication - NO AUTO-REDIRECT, just verify
+        function checkAuth() {
+            const session = JSON.parse(localStorage.getItem('lab_management_session'));
+            
+            if (!session || !session.user) {
+                // Not logged in - redirect to login page ONCE
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            // Check session age (24 hours)
+            const age = Date.now() - session.timestamp;
+            const SESSION_DURATION = 24 * 60 * 60 * 1000;
+            
+            if (age >= SESSION_DURATION) {
+                // Session expired
+                localStorage.removeItem('lab_management_session');
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            currentUser = session.user;
+            
+            // Only admins allowed on this page
+            if (currentUser.role !== 'admin' && currentUser.role !== 'super_admin') {
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            // Update UI
+            document.getElementById('adminName').textContent = currentUser.fullName || currentUser.username;
+            document.getElementById('adminRole').textContent = currentUser.role === 'super_admin' ? 'Super Admin' : 'Admin';
+            
+            // Load dashboard data
+            loadDashboard();
+            loadComputers();
+            loadUsers();
+            loadFeedback();
+            loadLogs();
+        }
+
+        // Logout function - MANUAL ONLY
+        function logout() {
+            localStorage.removeItem('lab_management_session');
+            window.location.href = 'index.html';
+        }
+
+        // Navigation - Show section
+        function showSection(section) {
+            // Hide all sections
+            document.querySelectorAll('.page-section').forEach(s => s.classList.add('hidden'));
+            
+            // Show target section
+            document.getElementById(section).classList.remove('hidden');
+            currentSection = section;
+            
+            // Update nav tabs
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active', 'border-[#003087]', 'text-[#003087]');
+                tab.classList.add('border-transparent', 'text-gray-500');
+            });
+            
+            const activeTab = document.getElementById('nav-' + section);
+            activeTab.classList.add('active', 'border-[#003087]', 'text-[#003087]');
+            activeTab.classList.remove('border-transparent', 'text-gray-500');
+            
+            // Refresh data
+            if (section === 'dashboard') loadDashboard();
+            if (section === 'computers') loadComputers();
+            if (section === 'users') loadUsers();
+            if (section === 'feedback') loadFeedback();
+            if (section === 'logs') loadLogs();
+            if (section === 'recently-deleted') loadRecentlyDeleted();
+        }
+
+        // Load dashboard stats
+        function loadDashboard() {
+            const computers = JSON.parse(localStorage.getItem('lab_management_computers') || '[]');
+            const issues = JSON.parse(localStorage.getItem('lab_management_issues') || '[]');
+            const logs = JSON.parse(localStorage.getItem('lab_management_logs') || '[]');
+            
+            // Update stats
+            document.getElementById('statTotalComputers').textContent = computers.length;
+            document.getElementById('statOperational').textContent = computers.filter(c => c.status === 'working' || c.status === 'okay_to_use').length;
+            document.getElementById('statNeedsRepair').textContent = computers.filter(c => c.status === 'in_need_of_repair' || c.status === 'broken').length;
+            document.getElementById('statPendingReports').textContent = issues.filter(i => i.status === 'pending_review').length;
+            
+            // Load recent activity
+            const recentLogs = logs.slice(-5).reverse();
+            const container = document.getElementById('recentActivity');
+            
+            if (recentLogs.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center py-4">No recent activity</p>';
+            } else {
+                container.innerHTML = recentLogs.map(log => `
+                    <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+                        <div class="w-8 h-8 rounded-lg bg-[#003087] flex items-center justify-center">
+                            <i data-lucide="activity" class="text-[#FFED00]" style="width: 16px; height: 16px;"></i>
+                        </div>
+                        <div class="flex-1">
+                            <p class="text-sm font-semibold text-gray-800">${log.action}</p>
+                            <p class="text-xs text-gray-500">${new Date(log.timestamp).toLocaleString()}</p>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            lucide.createIcons();
+        }
+
+        // Filter and display computers
+        function filterComputers() {
+            const search = document.getElementById('computerSearch').value.toLowerCase();
+            const labFilter = document.getElementById('computerLabFilter').value;
+            const statusFilter = document.getElementById('computerStatusFilter').value;
+            
+            let computers = JSON.parse(localStorage.getItem('lab_management_computers') || '[]');
+            
+            // Apply filters
+            computers = computers.filter(c => {
+                const matchesSearch = !search || c.computerNumber?.toString().includes(search);
+                const matchesLab = labFilter === 'all' || c.labId === labFilter;
+                const matchesStatus = statusFilter === 'all' || c.status === statusFilter;
+                return matchesSearch && matchesLab && matchesStatus;
+            });
+            
+            // Render
+            const container = document.getElementById('computersGrid');
+            
+            if (computers.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full text-center py-12 text-gray-500">
+                        <i data-lucide="monitor" style="width: 48px; height: 48px; display: block; margin: 0 auto 12px; opacity: 0.5;"></i>
+                        <p>No computers found</p>
+                    </div>
+                `;
+            } else {
+                // Group by lab
+                const labsMap = {};
+                computers.forEach(c => {
+                    const lab = c.labId || 'unknown';
+                    if (!labsMap[lab]) labsMap[lab] = [];
+                    labsMap[lab].push(c);
+                });
+
+                // Sort lab IDs for consistent alphabetical display
+                const sortedLabs = Object.keys(labsMap).sort((a, b) => a.localeCompare(b));
+
+                container.innerHTML = sortedLabs.map(labId => {
+                    const labComputers = labsMap[labId].sort((a,b) => a.computerNumber - b.computerNumber);
+                    
+                    // Always format display name cleanly from labId (e.g., 'lab-1' -> 'Laboratory 1')
+                    const labName = labId.toLowerCase().replace('lab-', 'Laboratory ');
+                    
+                    const computersHtml = labComputers.map(c => {
+                        const statusColors = {
+                            working: 'bg-green-100 text-green-700 border-green-200',
+                            okay_to_use: 'bg-blue-100 text-blue-700 border-blue-200',
+                            in_need_of_repair: 'bg-amber-100 text-amber-700 border-amber-200',
+                            broken: 'bg-red-100 text-red-700 border-red-200'
+                        };
+                        
+                        return `
+                        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5 hover:-translate-y-1 transition-transform">
+                            <div class="flex items-start justify-between mb-3">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-[#003087] to-[#0066CC] flex items-center justify-center">
+                                        <i data-lucide="monitor" class="text-white" style="width: 20px; height: 20px;"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-bold text-gray-800">PC-${String(c.computerNumber).padStart(2, '0')}</p>
+                                        <p class="text-xs text-gray-500">${c.labId?.toUpperCase() || 'N/A'}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <span class="inline-block px-3 py-1 rounded-lg text-xs font-semibold border ${statusColors[c.status] || 'bg-gray-100 text-gray-700'}">
+                                    ${c.status?.replace(/_/g, ' ').toUpperCase() || 'UNKNOWN'}
+                                </span>
+                            </div>
+                            <div class="flex gap-2 border-t border-gray-100 pt-3">
+                                <button onclick="openViewComputerModal('${c.id}')" class="flex-1 py-1.5 rounded bg-blue-50 text-[#003087] font-bold text-xs hover:bg-blue-100 transition-colors flex items-center justify-center gap-1">
+                                    <i data-lucide="eye" style="width: 14px; height: 14px;"></i> View
+                                </button>
+                                <button onclick="openEditComputerModal('${c.id}')" class="flex-1 py-1.5 rounded bg-green-50 text-green-600 font-bold text-xs hover:bg-green-100 transition-colors flex items-center justify-center gap-1">
+                                    <i data-lucide="edit-3" style="width: 14px; height: 14px;"></i> Edit
+                                </button>
+                                <button onclick="openRemoveComputerModal('${c.id}')" class="py-1.5 px-3 rounded bg-red-50 text-red-600 font-bold text-xs hover:bg-red-100 transition-colors flex items-center justify-center gap-1">
+                                    <i data-lucide="trash" style="width: 14px; height: 14px;"></i>
+                                </button>
+                            </div>
+                        </div>`;
+                    }).join('');
+
+                    return `
+                    <div class="mb-2">
+                        <div class="bg-[#003087] rounded-t-xl px-6 py-3 border-b flex items-center justify-between">
+                            <h3 class="text-xl font-bold text-[#FFED00]">${labName}</h3>
+                            <span class="bg-white/20 text-white px-3 py-1 text-sm font-semibold rounded-full">${labComputers.length} Systems</span>
+                        </div>
+                        <div class="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 p-5 bg-gray-50/50 border border-t-0 border-gray-200 rounded-b-xl">
+                            ${computersHtml}
+                        </div>
+                    </div>`;
+                }).join('');
+            }
+            
+            lucide.createIcons();
+        }
+
+        // Load computers (alias for filter)
+        function loadComputers() {
+            filterComputers();
+        }
+
+        // Load users
+        function loadUsers() {
+            const users = JSON.parse(localStorage.getItem('lab_management_users') || '[]');
+            const container = document.getElementById('usersTableBody');
+            
+            container.innerHTML = users.map(u => {
+                const roleColors = {
+                    super_admin: 'bg-purple-100 text-purple-700',
+                    admin: 'bg-blue-100 text-blue-700',
+                    student: 'bg-green-100 text-green-700'
+                };
+                
+                // Status display - Active/Inactive and Approval status for students
+                let statusHtml = '';
+                if (u.role === 'student') {
+                    if (!u.isApproved) {
+                        statusHtml = '<span class="px-2 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-700">Pending Approval</span>';
+                    } else if (u.isActive) {
+                        statusHtml = '<span class="px-2 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700">Active</span>';
+                    } else {
+                        statusHtml = '<span class="px-2 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700">Inactive</span>';
+                    }
+                } else {
+                    statusHtml = u.isActive 
+                        ? '<span class="px-2 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700">Active</span>'
+                        : '<span class="px-2 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700">Inactive</span>';
+                }
+                
+                // Action buttons
+                let actionButtons = '<div class="flex items-center justify-end gap-3">';
+                
+                // For students pending approval - show Approve button
+                if (u.role === 'student' && !u.isApproved) {
+                    actionButtons += `
+                        <button onclick="approveUser('${u.id}')" class="px-3 py-1 rounded-lg bg-green-500 text-white text-xs font-bold hover:bg-green-600 transition-colors">
+                            Approve
+                        </button>
+                    `;
+                } else if (u.role === 'student') {
+                    // For approved users - show Activate/Deactivate (only for non-admins)
+                    actionButtons += `
+                        <button onclick="toggleUserStatus('${u.id}')" class="text-sm text-[#003087] hover:underline font-semibold">
+                            ${u.isActive ? 'Deactivate' : 'Activate'}
+                        </button>
+                    `;
+                }
+                
+                // Add Delete button for non-admins (students)
+                if (u.role === 'student') {
+                    actionButtons += `
+                        <button onclick="deleteUserRow('${u.id}')" class="px-3 py-1 rounded-lg bg-red-500 text-white text-xs font-bold hover:bg-red-600 transition-colors ml-2">
+                            Delete
+                        </button>
+                    `;
+                }
+                
+                actionButtons += '</div>';
+                
+                return `
+                    <tr class="border-b border-gray-100 hover:bg-gray-50">
+                        <td class="px-6 py-4">
+                            <p class="font-semibold text-gray-800">${u.fullName || 'N/A'}</p>
+                            ${u.studentId ? `<p class="text-xs text-gray-500">ID: ${u.studentId}</p>` : ''}
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-600">${u.username}</td>
+                        <td class="px-6 py-4">
+                            <span class="px-2 py-1 rounded-full text-xs font-semibold ${roleColors[u.role] || 'bg-gray-100 text-gray-700'}">
+                                ${u.role?.replace(/_/g, ' ').toUpperCase()}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4">${statusHtml}</td>
+                        <td class="px-6 py-4 text-right">
+                            ${actionButtons}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Approve user (for students waiting for approval)
+        function approveUser(userId) {
+            const users = JSON.parse(localStorage.getItem('lab_management_users') || '[]');
+            const user = users.find(u => u.id === userId);
+            
+            if (user) {
+                user.isApproved = true;
+                user.isActive = true;
+                localStorage.setItem('lab_management_users', JSON.stringify(users));
+                logActivity(`Student approved: ${user.username}`);
+                loadUsers();
+                showToast(`Student ${user.fullName || user.username} approved successfully!`, 'success');
+            }
+        }
+
+        // Toggle user active status
+        function toggleUserStatus(userId) {
+            const users = JSON.parse(localStorage.getItem('lab_management_users') || '[]');
+            const user = users.find(u => u.id === userId);
+            
+            if (user && user.role === 'super_admin' && currentUser.role !== 'super_admin') {
+                showToast('Only Super Admins can modify other Super Admin accounts', 'error');
+                return;
+            }
+            
+            if (user) {
+                user.isActive = !user.isActive;
+                localStorage.setItem('lab_management_users', JSON.stringify(users));
+                logActivity(`User ${user.isActive ? 'activated' : 'deactivated'}: ${user.username}`);
+                loadUsers();
+                showToast(`User ${user.isActive ? 'activated' : 'deactivated'} successfully`, 'success');
+            }
+        }
+
+        // Delete user - custom modal
+        let _pendingDeleteUserId = null;
+
+        function deleteUserRow(userId) {
+            const users = JSON.parse(localStorage.getItem('lab_management_users') || '[]');
+            const user = users.find(u => u.id === userId);
+            if (!user) return;
+
+            _pendingDeleteUserId = userId;
+
+            // Populate modal info
+            document.getElementById('deleteUserModalName').textContent = user.fullName || 'Unknown';
+            document.getElementById('deleteUserModalUsername').textContent = '@' + user.username + (user.studentId ? '  •  ID: ' + user.studentId : '');
+
+            // Show overlay + animate modal in
+            const overlay = document.getElementById('deleteUserOverlay');
+            const modal   = document.getElementById('deleteUserModal');
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+            lucide.createIcons();
+            // Trigger entrance animation
+            requestAnimationFrame(() => {
+                modal.style.transform = 'scale(1)';
+                modal.style.opacity  = '1';
+            });
+        }
+
+        function closeDeleteUserModal() {
+            const overlay = document.getElementById('deleteUserOverlay');
+            const modal   = document.getElementById('deleteUserModal');
+            modal.style.transform = 'scale(0.95)';
+            modal.style.opacity   = '0';
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+                overlay.classList.remove('flex');
+                _pendingDeleteUserId = null;
+            }, 250);
+        }
+
+        function confirmDeleteUser() {
+            if (!_pendingDeleteUserId) return;
+            const users = JSON.parse(localStorage.getItem('lab_management_users') || '[]');
+            const userIndex = users.findIndex(u => u.id === _pendingDeleteUserId);
+
+            if (userIndex !== -1) {
+                const deletedUsername = users[userIndex].username;
+                users.splice(userIndex, 1);
+                localStorage.setItem('lab_management_users', JSON.stringify(users));
+                logActivity(`User deleted: ${deletedUsername}`);
+                loadUsers();
+                showToast('User deleted successfully', 'success');
+            }
+            closeDeleteUserModal();
+        }
+
+        // Load feedback
+        function loadFeedback() {
+            const labFilter = document.getElementById('feedbackLabFilter').value;
+            const statusFilter = document.getElementById('feedbackStatusFilter').value;
+            const priorityFilter = document.getElementById('feedbackPriorityFilter').value;
+            
+            let issues = JSON.parse(localStorage.getItem('lab_management_issues') || '[]');
+            
+            // Apply filters
+            issues = issues.filter(i => {
+                const matchesLab = labFilter === 'all' || i.labId === labFilter;
+                const matchesStatus = statusFilter === 'all' || i.status === statusFilter;
+                const matchesPriority = priorityFilter === 'all' || i.priority === priorityFilter;
+                return matchesLab && matchesStatus && matchesPriority;
+            });
+            
+            // Sort by date (newest first)
+            issues.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            
+            const container = document.getElementById('feedbackList');
+            
+            if (issues.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-8 text-center text-gray-500">
+                        <i data-lucide="inbox" style="width: 48px; height: 48px; display: block; margin: 0 auto 12px; opacity: 0.5;"></i>
+                        <p>No feedback reports found</p>
+                    </div>
+                `;
+            } else {
+                const priorityColors = {
+                    critical: 'bg-red-100 text-red-700 border-red-200',
+                    high: 'bg-orange-100 text-orange-700 border-orange-200',
+                    medium: 'bg-amber-100 text-amber-700 border-amber-200',
+                    low: 'bg-green-100 text-green-700 border-green-200'
+                };
+                
+                const statusColors = {
+                    pending_review: 'bg-amber-100 text-amber-700',
+                    in_progress: 'bg-blue-100 text-blue-700',
+                    resolved: 'bg-green-100 text-green-700'
+                };
+                
+                container.innerHTML = issues.map(issue => `
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+                        <div class="flex items-start justify-between mb-3">
+                            <div class="flex items-center gap-3">
+                                <span class="px-2 py-1 rounded-lg text-xs font-semibold border ${priorityColors[issue.priority]}">
+                                    ${issue.priority?.toUpperCase()}
+                                </span>
+                                <span class="px-2 py-1 rounded-full text-xs font-semibold ${statusColors[issue.status]}">
+                                    ${issue.status?.replace(/_/g, ' ').toUpperCase()}
+                                </span>
+                            </div>
+                            <span class="text-xs text-gray-400">${new Date(issue.createdAt).toLocaleDateString()}</span>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <p class="text-sm text-gray-500">${issue.labId?.toUpperCase()} - PC-${String(issue.computerNumber).padStart(2, '0')}</p>
+                            <p class="font-bold text-gray-800">${issue.issueType?.replace(/_/g, ' ').toUpperCase()}</p>
+                        </div>
+                        
+                        <p class="text-sm text-gray-600 mb-3">${issue.description}</p>
+                        
+                        <div class="flex items-center justify-between pt-3 border-t border-gray-100">
+                            <p class="text-xs text-gray-500">Reported by: ${issue.reporterName} ${issue.reporterStudentId ? `(${issue.reporterStudentId})` : ''}</p>
+                            
+                            <div class="flex gap-2">
+                                <button onclick="openViewFeedbackModal('${issue.id}')" class="px-3 py-1 rounded-lg bg-[#003087]/10 text-[#003087] text-xs font-semibold hover:bg-[#003087]/20 flex items-center gap-1">
+                                    <i data-lucide="eye" style="width:13px;height:13px;"></i> View
+                                </button>
+                                ${issue.status !== 'resolved' ? `
+                                    ${issue.status === 'pending_review' ? `
+                                        <button onclick="updateIssueStatus('${issue.id}', 'in_progress')" class="px-3 py-1 rounded-lg bg-blue-100 text-blue-700 text-xs font-semibold hover:bg-blue-200">
+                                            Mark In Progress
+                                        </button>
+                                    ` : ''}
+                                    <button onclick="updateIssueStatus('${issue.id}', 'resolved')" class="px-3 py-1 rounded-lg bg-green-100 text-green-700 text-xs font-semibold hover:bg-green-200">
+                                        Mark Resolved
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            lucide.createIcons();
+        }
+
+        // -------------------------
+        // VIEW FEEDBACK MODAL
+        // -------------------------
+        function openViewFeedbackModal(issueId) {
+            const issues = JSON.parse(localStorage.getItem('lab_management_issues') || '[]');
+            const issue = issues.find(i => i.id === issueId);
+            if (!issue) return;
+
+            // Priority display - mirrors student.html's radio card style
+            const priorities = ['critical','high','medium','low'];
+            const priorityCardColors = {
+                critical: 'border-red-500 bg-red-50 text-red-600',
+                high:     'border-orange-500 bg-orange-50 text-orange-600',
+                medium:   'border-amber-500 bg-amber-50 text-amber-600',
+                low:      'border-green-500 bg-green-50 text-green-600'
+            };
+            const priorityCardsHtml = priorities.map(p => {
+                const active = issue.priority === p;
+                const cls = active ? priorityCardColors[p] + ' border-2' : 'border-2 border-gray-200 text-gray-400 bg-white';
+                return `<div class="rounded-xl p-3 text-center ${cls}">
+                    <p class="font-bold text-sm">${p.charAt(0).toUpperCase()+p.slice(1)}</p>
+                    ${active ? '<p class="text-xs mt-0.5">Selected</p>' : ''}
+                </div>`;
+            }).join('');
+
+            // Satisfaction emojis - mirrors student.html's emoji rating
+            const emojiMap = ['😠','😞','😐','🙂','😄'];
+            const emojiColors = ['bg-red-500','bg-orange-500','bg-yellow-500','bg-blue-500','bg-green-500'];
+            const rating = issue.satisfactionRating || 0;
+            const emojisHtml = emojiMap.map((em, i) => {
+                const selected = (i + 1) === rating;
+                return `<div class="w-10 h-10 rounded-full flex items-center justify-center text-xl ${selected ? emojiColors[i] : 'bg-gray-100'}">${em}</div>`;
+            }).join('');
+
+            // Issue type label
+            const issueTypeLabel = (issue.issueType || '').replace(/_/g,' ').replace(/\b\w/g, c => c.toUpperCase());
+            const labLabel = (issue.labId || '').replace('lab-', 'Lab ');
+            const pcLabel  = 'PC-' + String(issue.computerNumber || 0).padStart(2,'0');
+
+            document.getElementById('vfmContent').innerHTML = `
+                <!-- Reporter info banner -->
+                <div class="flex items-center gap-3 bg-blue-50 border border-blue-100 rounded-xl p-4 mb-5">
+                    <div class="w-10 h-10 rounded-full bg-[#003087] flex items-center justify-center shrink-0">
+                        <i data-lucide="user" class="text-white" style="width:18px;height:18px;"></i>
+                    </div>
+                    <div>
+                        <p class="font-bold text-gray-800 text-sm">${issue.reporterName || 'Unknown Student'}</p>
+                        <p class="text-xs text-gray-500">${issue.reporterStudentId ? 'Student ID: ' + issue.reporterStudentId : 'No Student ID'} &nbsp;·&nbsp; ${new Date(issue.createdAt).toLocaleString()}</p>
+                    </div>
+                </div>
+
+                <!-- Field: Laboratory & Computer -->
+                <div class="grid grid-cols-2 gap-3 mb-4">
+                    <div class="border-2 border-gray-200 rounded-xl p-4">
+                        <p class="text-xs font-bold text-gray-400 uppercase mb-1">Laboratory</p>
+                        <p class="font-bold text-gray-800">${labLabel || '—'}</p>
+                    </div>
+                    <div class="border-2 border-gray-200 rounded-xl p-4">
+                        <p class="text-xs font-bold text-gray-400 uppercase mb-1">Computer</p>
+                        <p class="font-bold text-gray-800">${pcLabel}</p>
+                    </div>
+                </div>
+
+                <!-- Field: Issue Type -->
+                <div class="border-2 border-gray-200 rounded-xl p-4 mb-4">
+                    <p class="text-xs font-bold text-gray-400 uppercase mb-1">Issue Type</p>
+                    <p class="font-bold text-gray-800">${issueTypeLabel || '—'}</p>
+                </div>
+
+                <!-- Field: Priority Cards (mirrors student radio cards) -->
+                <div class="mb-4">
+                    <p class="text-xs font-bold text-gray-400 uppercase mb-2">Priority Selected</p>
+                    <div class="grid grid-cols-4 gap-2">${priorityCardsHtml}</div>
+                </div>
+
+                <!-- Field: Lab Experience Rating (mirrors student emojis) -->
+                <div class="bg-purple-50 border border-purple-100 rounded-xl p-4 mb-4">
+                    <p class="text-xs font-bold text-purple-600 uppercase mb-3">Lab Experience Rating</p>
+                    <div class="flex gap-2 justify-start">${emojisHtml}</div>
+                    <p class="text-xs text-gray-500 mt-2">${rating ? rating + ' out of 5' : 'No rating provided'}</p>
+                </div>
+
+                <!-- Field: Description -->
+                <div class="border-2 border-gray-200 rounded-xl p-4">
+                    <p class="text-xs font-bold text-gray-400 uppercase mb-2">Description</p>
+                    <p class="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">${issue.description ? issue.description : '<span class="italic text-gray-400">No description provided.</span>'}</p>
+                </div>
+            `;
+
+            const overlay = document.getElementById('vfmOverlay');
+            const modal   = document.getElementById('vfmModal');
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+            lucide.createIcons();
+            requestAnimationFrame(() => {
+                modal.style.transform = 'scale(1)';
+                modal.style.opacity   = '1';
+            });
+        }
+
+        function closeViewFeedbackModal() {
+            const overlay = document.getElementById('vfmOverlay');
+            const modal   = document.getElementById('vfmModal');
+            modal.style.transform = 'scale(0.95)';
+            modal.style.opacity   = '0';
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+                overlay.classList.remove('flex');
+            }, 250);
+        }
+
+        // Update issue status
+        function updateIssueStatus(issueId, status) {
+            const issues = JSON.parse(localStorage.getItem('lab_management_issues') || '[]');
+            const issue = issues.find(i => i.id === issueId);
+            
+            if (issue) {
+                issue.status = status;
+                issue.updatedAt = new Date().toISOString();
+                localStorage.setItem('lab_management_issues', JSON.stringify(issues));
+                logActivity(`Issue marked ${status}: ${issue.issueType}`);
+                loadFeedback();
+                loadDashboard();
+                showToast(`Issue marked as ${status.replace(/_/g, ' ')}`, 'success');
+            }
+        }
+
+        // Load activity logs
+        function loadLogs() {
+            let logs = JSON.parse(localStorage.getItem('lab_management_logs') || '[]');
+            const searchElem = document.getElementById('logSearch');
+            const search = searchElem ? searchElem.value.toLowerCase() : '';
+            
+            if (search) {
+                logs = logs.filter(log => 
+                    (log.action && log.action.toLowerCase().includes(search)) || 
+                    (log.user && log.user.toLowerCase().includes(search))
+                );
+            }
+
+            const container = document.getElementById('activityLogs');
+            
+            if (logs.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center py-4">No activity logs</p>';
+            } else {
+                const sortedLogs = logs.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+                
+                container.innerHTML = sortedLogs.map(log => `
+                    <div class="flex items-start gap-3 p-3 bg-gray-50 rounded-lg border-l-4 border-[#003087]">
+                        <div class="w-8 h-8 rounded-lg bg-[#003087] flex items-center justify-center flex-shrink-0">
+                            <i data-lucide="activity" class="text-[#FFED00]" style="width: 16px; height: 16px;"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-semibold text-gray-800">${log.action}</p>
+                            <p class="text-xs text-gray-500">${new Date(log.timestamp).toLocaleString()}</p>
+                            ${log.user ? `<p class="text-xs text-gray-400">By: ${log.user}</p>` : ''}
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            lucide.createIcons();
+        }
+
+        // Log activity helper
+        function logActivity(action) {
+            const logs = JSON.parse(localStorage.getItem('lab_management_logs') || '[]');
+            logs.push({
+                id: 'log_' + Date.now(),
+                action: action,
+                user: currentUser?.username || 'Unknown',
+                timestamp: new Date().toISOString()
+            });
+            // Keep only last 100 logs
+            if (logs.length > 100) logs.shift();
+            localStorage.setItem('lab_management_logs', JSON.stringify(logs));
+        }
+
+        // Open Add Computer Modal
+        function openAddComputerModal() {
+            document.getElementById('modalOverlay').classList.remove('hidden');
+            document.getElementById('addComputerModal').classList.remove('hidden');
+            document.getElementById('addComputerForm').reset();
+        }
+
+        function closeAddComputerModal() {
+            document.getElementById('modalOverlay').classList.add('hidden');
+            document.getElementById('addComputerModal').classList.add('hidden');
+        }
+
+        function submitAddComputer(e) {
+            e.preventDefault();
+            const labId = document.getElementById('newComputerLab').value;
+            const computerNumber = parseInt(document.getElementById('newComputerNum').value);
+            
+            if (!labId || !computerNumber) return;
+            
+            const computers = JSON.parse(localStorage.getItem('lab_management_computers') || '[]');
+            
+            // Loophole duplicate prevention
+            if (computers.some(c => c.labId === labId && c.computerNumber === computerNumber)) {
+                showToast(`PC-${String(computerNumber).padStart(2, '0')} already exists in ${labId.toUpperCase()}`, 'error');
+                return;
+            }
+
+            const newComputer = {
+                id: 'comp_' + Date.now(),
+                labId: labId,
+                labName: labId.toUpperCase().replace('-', ' '),
+                computerNumber: computerNumber,
+                status: document.getElementById('newComputerStatus').value,
+                os: document.getElementById('newComputerOS').value,
+                processor: document.getElementById('newComputerCPU').value,
+                ram: document.getElementById('newComputerRAM').value,
+                storage: document.getElementById('newComputerStorage').value,
+                graphics: document.getElementById('newComputerGPU').value,
+                display: document.getElementById('newComputerDisplay').value,
+                formFactor: document.getElementById('newComputerForm').value,
+                createdAt: new Date().toISOString()
+            };
+            
+            computers.push(newComputer);
+            localStorage.setItem('lab_management_computers', JSON.stringify(computers));
+            logActivity(`Computer added: ${labId} PC-${computerNumber}`);
+            loadComputers();
+            loadDashboard();
+            showToast('Computer added successfully', 'success');
+            closeAddComputerModal();
+        }
+
+        // Open Add User Modal
+        function openAddUserModal() {
+            document.getElementById('modalOverlay').classList.remove('hidden');
+            document.getElementById('addUserModal').classList.remove('hidden');
+            document.getElementById('addUserForm').reset();
+        }
+
+        function closeAddUserModal() {
+            document.getElementById('modalOverlay').classList.add('hidden');
+            document.getElementById('addUserModal').classList.add('hidden');
+        }
+
+        function submitAddUser(e) {
+            e.preventDefault();
+            const fullName = document.getElementById('newUserName').value.trim();
+            const username = document.getElementById('newUserUsername').value.trim();
+            const password = document.getElementById('newUserPassword').value;
+            const role = document.getElementById('newUserRole').value;
+            
+            if (password.length < 8) {
+                showToast('Password must be at least 8 characters', 'error');
+                return;
+            }
+            
+            const users = JSON.parse(localStorage.getItem('lab_management_users') || '[]');
+            
+            if (users.some(u => u.username === username)) {
+                showToast('Username already exists', 'error');
+                return;
+            }
+            
+            const newUser = {
+                id: 'user_' + Date.now(),
+                username: username,
+                password: password,
+                fullName: fullName,
+                role: role,
+                isActive: true,
+                isApproved: true,
+                createdAt: new Date().toISOString()
+            };
+            
+            users.push(newUser);
+            localStorage.setItem('lab_management_users', JSON.stringify(users));
+            logActivity(`User created: ${username} (${role})`);
+            loadUsers();
+            showToast('User created successfully', 'success');
+            closeAddUserModal();
+        }
+
+        // -------------------------
+        // COMPUTER ACTIONS & MODALS
+        // -------------------------
+        function checkEditBottleneck() {
+            const cpu = document.getElementById('editComputerCPU').value;
+            const ram = document.getElementById('editComputerRAM').value;
+            const gpu = document.getElementById('editComputerGPU').value;
+            const warning = document.getElementById('editBottleneckWarning');
+            
+            let isBottleneck = false;
+            
+            // Basic heuristic checking to simulate bottleneck detection
+            if (gpu.includes('RTX 4070') && (ram.includes('8GB') || cpu.includes('i5-12400') || cpu.includes('Ryzen 5'))) {
+                isBottleneck = true;
+            }
+            if (gpu.includes('RTX 4060') && ram.includes('8GB')) {
+                isBottleneck = true;
+            }
+            if (cpu.includes('i9-14900K') && gpu.includes('UHD Graphics')) {
+                isBottleneck = true;
+            }
+            
+            if (isBottleneck) {
+                warning.classList.remove('hidden');
+            } else {
+                warning.classList.add('hidden');
+            }
+        }
+
+        function openEditComputerModal(compId) {
+            const computers = JSON.parse(localStorage.getItem('lab_management_computers') || '[]');
+            const comp = computers.find(c => c.id === compId);
+            if (!comp) return;
+
+            document.getElementById('editCompId').value = comp.id;
+            document.getElementById('editComputerLab').value = comp.labId;
+            document.getElementById('editComputerNum').value = comp.computerNumber;
+            document.getElementById('editComputerOS').value = comp.os || 'Windows 11 Pro';
+            document.getElementById('editComputerCPU').value = comp.processor || 'Intel Core i5-12400 (12th Gen)';
+            document.getElementById('editComputerRAM').value = comp.ram || '16GB DDR4 3200MHz';
+            document.getElementById('editComputerStorage').value = comp.storage || '512GB PCIe 4.0 NVMe SSD';
+            document.getElementById('editComputerGPU').value = comp.graphics || 'Intel UHD Graphics 730';
+            document.getElementById('editComputerDisplay').value = comp.display || '24" 1080p 60Hz IPS';
+            document.getElementById('editComputerFormStyle').value = comp.formFactor || 'Mid-Tower Desktop';
+            document.getElementById('editComputerStatus').value = comp.status || 'working';
+
+            checkEditBottleneck();
+
+            document.getElementById('modalOverlay').classList.remove('hidden');
+            document.getElementById('editComputerModal').classList.remove('hidden');
+        }
+
+        function closeEditComputerModal() {
+            document.getElementById('modalOverlay').classList.add('hidden');
+            document.getElementById('editComputerModal').classList.add('hidden');
+        }
+
+        function submitEditComputer(e) {
+            e.preventDefault();
+            const compId = document.getElementById('editCompId').value;
+            const labId = document.getElementById('editComputerLab').value;
+            const computerNumber = parseInt(document.getElementById('editComputerNum').value);
+            
+            if (!labId || !computerNumber) return;
+
+            if (!confirm('Are you sure you want to save these updated specifications to the computer?')) {
+                return;
+            }
+            
+            const computers = JSON.parse(localStorage.getItem('lab_management_computers') || '[]');
+            
+            // Loophole prevention check
+            if (computers.some(c => c.id !== compId && c.labId === labId && c.computerNumber === computerNumber)) {
+                showToast(`PC-${String(computerNumber).padStart(2, '0')} already exists in ${labId.toUpperCase()}`, 'error');
+                return;
+            }
+
+            const compIndex = computers.findIndex(c => c.id === compId);
+            if (compIndex > -1) {
+                computers[compIndex] = {
+                    ...computers[compIndex],
+                    labId: labId,
+                    labName: labId.toUpperCase().replace('-', ' '),
+                    computerNumber: computerNumber,
+                    status: document.getElementById('editComputerStatus').value,
+                    os: document.getElementById('editComputerOS').value,
+                    processor: document.getElementById('editComputerCPU').value,
+                    ram: document.getElementById('editComputerRAM').value,
+                    storage: document.getElementById('editComputerStorage').value,
+                    graphics: document.getElementById('editComputerGPU').value,
+                    display: document.getElementById('editComputerDisplay').value,
+                    formFactor: document.getElementById('editComputerFormStyle').value,
+                    updatedAt: new Date().toISOString()
+                };
+                
+                localStorage.setItem('lab_management_computers', JSON.stringify(computers));
+                logActivity(`Computer specs altered: ${labId} PC-${computerNumber}`);
+                loadComputers();
+                loadDashboard();
+                showToast('Computer specs updated successfully', 'success');
+            }
+            closeEditComputerModal();
+        }
+
+        function openViewComputerModal(compId) {
+            const computers = JSON.parse(localStorage.getItem('lab_management_computers') || '[]');
+            const comp = computers.find(c => c.id === compId);
+            if (!comp) return;
+
+            document.getElementById('viewCompName').textContent = `PC-${String(comp.computerNumber).padStart(2, '0')}`;
+            document.getElementById('viewCompLab').textContent = comp.labId.toUpperCase();
+            
+            const statusColors = {
+                working: 'bg-green-100 text-green-700 border-green-200',
+                okay_to_use: 'bg-blue-100 text-blue-700 border-blue-200',
+                in_need_of_repair: 'bg-amber-100 text-amber-700 border-amber-200',
+                broken: 'bg-red-100 text-red-700 border-red-200',
+                removed: 'bg-gray-100 text-gray-700 border-gray-300'
+            };
+            
+            const statusEl = document.getElementById('viewCompStatus');
+            statusEl.textContent = comp.status ? comp.status.replace(/_/g, ' ').toUpperCase() : 'UNKNOWN';
+            statusEl.className = `px-3 py-1 rounded-full text-xs font-bold border ${statusColors[comp.status] || statusColors.removed}`;
+
+            document.getElementById('viewCompOS').textContent = comp.os || 'N/A';
+            document.getElementById('viewCompCPU').textContent = comp.processor || 'N/A';
+            document.getElementById('viewCompRAM').textContent = comp.ram || 'N/A';
+            document.getElementById('viewCompStorage').textContent = comp.storage || 'N/A';
+            document.getElementById('viewCompGPU').textContent = comp.graphics || 'N/A';
+            document.getElementById('viewCompDisplay').textContent = comp.display || 'N/A';
+            document.getElementById('viewCompForm').textContent = comp.formFactor || 'N/A';
+
+            document.getElementById('modalOverlay').classList.remove('hidden');
+            document.getElementById('viewComputerModal').classList.remove('hidden');
+        }
+
+        function closeViewComputerModal() {
+            document.getElementById('modalOverlay').classList.add('hidden');
+            document.getElementById('viewComputerModal').classList.add('hidden');
+        }
+
+        function openRemoveComputerModal(compId) {
+            const computers = JSON.parse(localStorage.getItem('lab_management_computers') || '[]');
+            const comp = computers.find(c => c.id === compId);
+            if (!comp) return;
+
+            document.getElementById('removeCompId').value = comp.id;
+            document.getElementById('removeCompName').textContent = `PC-${comp.computerNumber} (${comp.labId.toUpperCase()})`;
+            document.getElementById('removeComputerForm').reset();
+
+            document.getElementById('modalOverlay').classList.remove('hidden');
+            document.getElementById('removeComputerModal').classList.remove('hidden');
+        }
+
+        function closeRemoveComputerModal() {
+            document.getElementById('modalOverlay').classList.add('hidden');
+            document.getElementById('removeComputerModal').classList.add('hidden');
+        }
+
+        function submitRemoveComputer(e) {
+            e.preventDefault();
+            const compId = document.getElementById('removeCompId').value;
+            const reason = document.getElementById('removeCompReason').value;
+            if(!reason) return;
+
+            const computers = JSON.parse(localStorage.getItem('lab_management_computers') || '[]');
+            let deletedComputers = JSON.parse(localStorage.getItem('lab_management_deleted_computers') || '[]');
+            
+            const compIndex = computers.findIndex(c => c.id === compId);
+            if (compIndex > -1) {
+                const comp = computers[compIndex];
+                comp.status = 'removed';
+                comp.removalReason = reason;
+                comp.deletedAt = new Date().toISOString();
+                comp.deletedBy = currentUser.username;
+                
+                deletedComputers.push(comp);
+                computers.splice(compIndex, 1);
+                
+                localStorage.setItem('lab_management_computers', JSON.stringify(computers));
+                localStorage.setItem('lab_management_deleted_computers', JSON.stringify(deletedComputers));
+                
+                logActivity(`Computer removed (${reason}): ${comp.labId} PC-${comp.computerNumber}`);
+                loadComputers();
+                if (currentSection === 'recently-deleted') loadRecentlyDeleted();
+                loadDashboard();
+                showToast(`Computer removed (Reason: ${reason})`, 'success');
+            }
+            closeRemoveComputerModal();
+        }
+
+        // -------------------------
+        // RECENTLY DELETED LOGIC
+        // -------------------------
+        function loadRecentlyDeleted() {
+            const deleted = JSON.parse(localStorage.getItem('lab_management_deleted_computers') || '[]');
+            const container = document.getElementById('recentlyDeletedGrid');
+            
+            if (deleted.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full text-center py-12 text-gray-400">
+                        <i data-lucide="trash" style="width: 48px; height: 48px; display: block; margin: 0 auto 12px; opacity: 0.3;"></i>
+                        <p>No recently deleted computers</p>
+                    </div>
+                `;
+            } else {
+                // Group by lab
+                const labsMap = {};
+                deleted.forEach(c => {
+                    const lab = c.labId || 'unknown';
+                    if (!labsMap[lab]) labsMap[lab] = [];
+                    labsMap[lab].push(c);
+                });
+
+                // Sort lab IDs for consistent alphabetical display
+                const sortedLabs = Object.keys(labsMap).sort((a, b) => a.localeCompare(b));
+
+                container.innerHTML = sortedLabs.map(labId => {
+                    const labComputers = labsMap[labId].sort((a,b) => a.computerNumber - b.computerNumber);
+                    
+                    // Always format display name cleanly from labId (e.g., 'lab-1' -> 'Laboratory 1')
+                    const labName = labId.toLowerCase().replace('lab-', 'Laboratory ');
+                    
+                    const computersHtml = labComputers.map(c => `
+                        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5 opacity-90 grayscale-[0.2]">
+                            <div class="flex items-start justify-between mb-3">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center">
+                                        <i data-lucide="monitor-off" class="text-gray-500" style="width: 20px; height: 20px;"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-bold text-gray-800 line-through">PC-${String(c.computerNumber).padStart(2, '0')}</p>
+                                        <p class="text-xs text-gray-500">${c.labId?.toUpperCase() || 'N/A'}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mb-4 flex flex-col gap-2">
+                                <span class="inline-block self-start px-3 py-1 rounded-lg text-xs font-semibold border bg-gray-100 text-gray-600 border-gray-200 flex items-center gap-1">
+                                    <i data-lucide="info" style="width: 12px; height: 12px;"></i> REMOVED
+                                </span>
+                                <p class="text-xs text-gray-500">Reason: <strong class="text-red-500">${c.removalReason?.toUpperCase() || 'UNKNOWN'}</strong></p>
+                            </div>
+                            <div class="flex gap-2 border-t border-gray-100 pt-3">
+                                <button onclick="restoreComputer('${c.id}')" class="flex-1 py-1.5 rounded bg-amber-50 text-amber-600 font-bold text-xs hover:bg-amber-100 transition-colors flex items-center justify-center gap-1">
+                                    <i data-lucide="refresh-cw" style="width: 14px; height: 14px;"></i> Restore
+                                </button>
+                            </div>
+                        </div>
+                    `).join('');
+
+                    return `
+                    <div class="mb-2">
+                        <div class="bg-gray-700/80 rounded-t-xl px-6 py-3 border-b flex items-center justify-between">
+                            <h3 class="text-xl font-bold text-white">${labName} <span class="text-sm font-normal text-gray-300 ml-2">(Deleted)</span></h3>
+                            <span class="bg-white/20 text-white px-3 py-1 text-sm font-semibold rounded-full">${labComputers.length} Systems</span>
+                        </div>
+                        <div class="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 p-5 bg-gray-50/50 border border-t-0 border-gray-200 rounded-b-xl">
+                            ${computersHtml}
+                        </div>
+                    </div>`;
+                }).join('');
+            }
+            
+            // Re-render lucide icons inside dynamically created HTML
+            setTimeout(() => { lucide.createIcons(); }, 0);
+        }
+
+        function restoreComputer(compId) {
+            const deleted = JSON.parse(localStorage.getItem('lab_management_deleted_computers') || '[]');
+            const comp = deleted.find(c => c.id === compId);
+            if (!comp) return;
+
+            const activeComputers = JSON.parse(localStorage.getItem('lab_management_computers') || '[]');
+            const conflict = activeComputers.find(active => active.labId === comp.labId && active.computerNumber === comp.computerNumber);
+
+            if (conflict) {
+                // Same Lab and PC Number exists
+                document.getElementById('conflictCompName').textContent = `PC-${conflict.computerNumber} (${conflict.labId.toUpperCase()})`;
+                document.getElementById('conflictRestoreId').value = comp.id;
+                document.getElementById('modalOverlay').classList.remove('hidden');
+                document.getElementById('restoreConflictModal').classList.remove('hidden');
+            } else {
+                // No conflict, restore directly
+                executeRestore(comp.id, false);
+            }
+        }
+
+        function closeRestoreConflictModal() {
+            document.getElementById('modalOverlay').classList.add('hidden');
+            document.getElementById('restoreConflictModal').classList.add('hidden');
+        }
+
+        function confirmRestoreConflict() {
+            const compId = document.getElementById('conflictRestoreId').value;
+            executeRestore(compId, true);
+            closeRestoreConflictModal();
+        }
+
+        function executeRestore(compId, targetHasConflict) {
+            let activeComputers = JSON.parse(localStorage.getItem('lab_management_computers') || '[]');
+            let deletedComputers = JSON.parse(localStorage.getItem('lab_management_deleted_computers') || '[]');
+            
+            const compIndex = deletedComputers.findIndex(c => c.id === compId);
+            if (compIndex > -1) {
+                const compToRestore = deletedComputers[compIndex];
+                
+                if (targetHasConflict) {
+                    // Remove the conflicting active computer
+                    activeComputers = activeComputers.filter(active => !(active.labId === compToRestore.labId && active.computerNumber === compToRestore.computerNumber));
+                }
+
+                // Reset status to "okay_to_use" instead of "removed"
+                compToRestore.status = 'okay_to_use';
+                delete compToRestore.removalReason;
+                delete compToRestore.deletedAt;
+                delete compToRestore.deletedBy;
+
+                activeComputers.push(compToRestore);
+                deletedComputers.splice(compIndex, 1);
+
+                localStorage.setItem('lab_management_computers', JSON.stringify(activeComputers));
+                localStorage.setItem('lab_management_deleted_computers', JSON.stringify(deletedComputers));
+
+                const msg = targetHasConflict ? 'restored (overwrited conflict)' : 'restored';
+                logActivity(`Computer ${msg}: ${compToRestore.labId} PC-${compToRestore.computerNumber}`);
+                
+                loadComputers();
+                if (currentSection === 'recently-deleted') loadRecentlyDeleted();
+                loadDashboard();
+                showToast(`Computer ${msg} successfully`, 'success');
+            }
+        }
+
+        // Toast notification helper
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-green-500',
+                error: 'bg-red-500',
+                warning: 'bg-amber-500',
+                info: 'bg-blue-500'
+            };
+            
+            toast.className = `${colors[type]} text-white px-6 py-3 rounded-xl shadow-lg flex items-center gap-3 transform transition-all duration-300`;
+            toast.innerHTML = `
+                <span class="font-semibold">${message}</span>
+            `;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(20px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+    </script>
+
+</body>
+</html>
